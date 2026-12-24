@@ -68,9 +68,11 @@ export async function api(path, { method = 'GET', body, isForm = false, raw = fa
       detail = Object.values(data).flat().join(', ');
     }
     if (!detail) {
-      detail = res.status === 500
-        ? 'Server error (500). Check the Django terminal for the traceback and refresh.'
-        : `Request failed (${res.status})`;
+      detail = res.status === 500 && !text.trim()
+        ? 'Cannot reach the Django backend on port 8000. Start it in a second terminal with "npm run dev:backend" and wait until it says "Starting development server", then try again.'
+        : res.status === 500
+          ? 'Server error (500). Check the Django terminal for the traceback and refresh.'
+          : `Request failed (${res.status})`;
     }
     const err = new Error(detail);
     err.status = res.status;
