@@ -1,11 +1,15 @@
 """End-to-end API tests for the EPSS AA01 refill workflow."""
 from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
+from openpyxl import Workbook
 from rest_framework.test import APIClient
 
+from apps.audit.models import AuditLog
 from apps.masterdata.models import PharmaceuticalItem
 
 User = get_user_model()
@@ -136,3 +140,30 @@ class RefillWorkflowTests(TestCase):
         self.assertEqual(pdf.status_code, 200)
         self.assertEqual(pdf['Content-Type'], 'application/pdf')
         self.assertTrue(pdf.content.startswith(b'%PDF'))
+
+    def test_edit_is_audited_with_old_and_new_values(self):
+        self.auth(self.officer_token)
+        tx = self.client.post('/api/refills/transactions/', self._payload(), format='json').data
+        r = self.client.patch(f"/api/refills/transactions/{tx['id']}/",
+                              {'refill_quantity': '900'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        changes = AuditLog.objects.get(action='REFILL_EDITED').details['changes']
+        self.assertEqual(list(changes), ['refill_quantity'])
+        self.assertEqual(Decimal(changes['refill_quantity']['old']), Decimal('1000'))
+        self.assertEqual(Decimal(changes['refill_quantity']['new']), Decimal('900'))
+
+    def test_import_keeps_values_when_column_missing_or_invalid(self):
+        admin = User.objects.create_user(username='boss', password='Passw0rd!123', role='ADMIN')
+        wb = Workbook()
+        wb.active.append(['Description', 'Annual quantity'])
+        wb.active.append([self.item.description, 'abc'])
+        buf = BytesIO()
+        wb.save(buf)
+        self.client.force_authenticate(admin)
+        upload = SimpleUploadedFile('items.xlsx', buf.getvalue())
+        r = self.client.post('/api/master-data/import/', {'file': upload}, format='multipart')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data['invalid_values'], 1)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.annual_quantity, Decimal('17200'))
+        self.assertEqual(self.item.quarter_quantity, Decimal('4300'))

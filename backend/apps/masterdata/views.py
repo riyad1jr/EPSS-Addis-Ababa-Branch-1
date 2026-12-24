@@ -137,6 +137,7 @@ class MasterDataImportView(APIView):
 
         existing_by_desc = {norm(i.description): i for i in PharmaceuticalItem.objects.all()}
         created = updated = skipped = 0
+        invalid = []  # non-empty cells that are not numbers
         seen = set()
 
         with transaction.atomic():
@@ -163,15 +164,24 @@ class MasterDataImportView(APIView):
                 annual = to_decimal(ws.cell(row_idx, col_annual).value) if col_annual else None
                 quarter = to_decimal(ws.cell(row_idx, col_quarter).value) if col_quarter else None
                 amc = to_decimal(ws.cell(row_idx, col_amc).value) if col_amc else None
+                for label, col, parsed in (('Annual', col_annual, annual), ('Quarter', col_quarter, quarter), ('AMC', col_amc, amc)):
+                    if col and parsed is None:
+                        raw = ws.cell(row_idx, col).value
+                        if raw is not None and str(raw).strip():
+                            invalid.append(f'row {row_idx} {label}')
                 unit = str(ws.cell(row_idx, col_unit).value).strip() if col_unit and ws.cell(row_idx, col_unit).value is not None else ''
                 ptype = str(ws.cell(row_idx, col_type).value).strip() if col_type and ws.cell(row_idx, col_type).value is not None else ''
 
                 obj = existing_by_desc.get(n)
                 if obj:
                     obj.description = desc
-                    obj.annual_quantity = annual
-                    obj.quarter_quantity = quarter
-                    obj.amc = amc
+                    # A missing column, blank cell or bad value keeps the stored number.
+                    if annual is not None:
+                        obj.annual_quantity = annual
+                    if quarter is not None:
+                        obj.quarter_quantity = quarter
+                    if amc is not None:
+                        obj.amc = amc
                     if unit:
                         obj.unit = unit
                     if ptype:
@@ -201,6 +211,7 @@ class MasterDataImportView(APIView):
             'created': created,
             'updated': updated,
             'skipped_duplicates_in_file': skipped,
+            'invalid_values': len(invalid),
         })
         return Response({
             'sheet': sheet_name,
@@ -208,4 +219,6 @@ class MasterDataImportView(APIView):
             'updated': updated,
             'skipped_duplicates_in_file': skipped,
             'total_active': PharmaceuticalItem.objects.filter(is_active=True).count(),
+            'invalid_values': len(invalid),
+            'invalid_examples': invalid[:10],
         })

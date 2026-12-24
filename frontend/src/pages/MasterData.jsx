@@ -54,7 +54,8 @@ export default function MasterData({ me, notify, version }) {
       const fd = new FormData();
       fd.append('file', file);
       const res = await api('/api/master-data/import/', { method: 'POST', body: fd, isForm: true });
-      notify(`Master data imported from ${res.sheet}: ${res.created} created, ${res.updated} updated. Total active: ${res.total_active}.`);
+      notify(`Master data imported from ${res.sheet}: ${res.created} created, ${res.updated} updated. Total active: ${res.total_active}.` +
+        (res.invalid_values ? ` ${res.invalid_values} invalid value(s) ignored: ${res.invalid_examples.join(', ')}.` : ''));
       setFile(null);
       setPage(1);
     } catch (err) {

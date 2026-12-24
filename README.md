@@ -57,7 +57,7 @@ python manage.py create_default_users
 python manage.py runserver 0.0.0.0:8000
 ```
 
-The SQLite database (`backend/db.sqlite3`) is created automatically and already seeded with 1,014 items and the default accounts.
+The SQLite database (`backend/db.sqlite3`) is created automatically and already seeded by the commands above.
 
 ### 2. Frontend
 
@@ -80,15 +80,9 @@ cd "..\backend"
 python manage.py runserver 0.0.0.0:8000
 ```
 
-## Default accounts (change before deployment)
+## Initial accounts
 
-| Username | Password | Role |
-|---|---|---|
-| `demand_officer` | `Demand@AA01!2026` | Demand Officer |
-| `store_manager` | `Manager@AA01!2026` | Store Manager Leader |
-| `admin` | `Admin@AA01!2026` | Administrator |
-
-Create additional individual accounts under **User Management** (admin only).
+`python manage.py create_default_users` creates `demand_officer`, `store_manager` and `admin` with random passwords, printed once. To issue new ones, add `--reset-passwords`.
 
 ## PostgreSQL / centralized deployment
 

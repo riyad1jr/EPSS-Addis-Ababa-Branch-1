@@ -60,10 +60,7 @@ function Login({ onLogin }) {
         </div>
         {error && <div className="alert error">{error}</div>}
         <button className="primary" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
-        <div className="login-hint">
-          Initial accounts (change before deployment): <b>demand_officer</b>, <b>store_manager</b>, <b>admin</b>.
-          Passwords are listed in README.md.
-        </div>
+        <div className="login-hint">Forgot your password? Contact your system administrator.</div>
       </form>
     </div>
   );

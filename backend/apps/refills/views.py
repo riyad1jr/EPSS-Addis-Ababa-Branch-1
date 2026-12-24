@@ -175,6 +175,28 @@ class RefillTransactionViewSet(viewsets.ModelViewSet):
         kwargs['partial'] = True
         return self.update(request, *args, **kwargs)
 
+    AUDITED_FIELDS = (
+        'pharmaceutical_item_id', 'soh', 'expiry_date', 'refill_quantity',
+        'refill_date', 'recommendation', 'recommendation_note',
+    )
+
+    def perform_update(self, serializer):
+        def snapshot(tx):
+            return {f: str(getattr(tx, f)) for f in self.AUDITED_FIELDS}
+
+        # Re-read so both sides have the database's formatting.
+        pk = serializer.instance.pk
+        before = snapshot(RefillTransaction.objects.get(pk=pk))
+        serializer.save()
+        tx = RefillTransaction.objects.get(pk=pk)
+        after = snapshot(tx)
+        changes = {f: {'old': before[f], 'new': after[f]} for f in after if before[f] != after[f]}
+        if changes:
+            log_audit(self.request, 'REFILL_EDITED', 'RefillTransaction', tx.id, {
+                'transaction_id': tx.transaction_id,
+                'changes': changes,
+            })
+
     def destroy(self, request, *args, **kwargs):
         # Historical records must never be automatically deleted. Restrict hard delete to admin.
         user = request.user
