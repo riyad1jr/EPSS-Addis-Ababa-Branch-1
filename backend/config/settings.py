@@ -126,6 +126,14 @@ CORS_ALLOWED_ORIGINS = [o.strip() for o in os.environ.get(
 ).split(',') if o.strip()]
 CORS_ALLOW_CREDENTIALS = True
 
+# Custom-domain / reverse-proxy deployment
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', '0') == '1'
+SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', '0') == '1'
+CSRF_COOKIE_SECURE = os.environ.get('CSRF_COOKIE_SECURE', '0') == '1'
+SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', '0'))
+
 # Reporting
 REPORT_BRAND_NAME = 'Ethiopian Pharmaceuticals Supply Service (EPSS)'
 REPORT_BRANCH_NAME = 'EPSS Addis Ababa Branch 1 (AA01)'
