@@ -1,0 +1,13 @@
+{
+  "name": "epss-aa01-refill-monitoring-system",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EPSS AA01 Refill Monitoring, Management and Analysis System (React + Django)",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:backend": "cd backend && python manage.py runserver 0.0.0.0:8000",
+    "build": "npm --prefix frontend run build",
+    "setup": "cd backend && python -m pip install -r requirements.txt && python manage.py migrate && python manage.py seed_master_data && python manage.py create_default_users && cd .. && npm --prefix frontend install",
+    "start": "npm run build && npm run dev:backend"
+  }
+}
