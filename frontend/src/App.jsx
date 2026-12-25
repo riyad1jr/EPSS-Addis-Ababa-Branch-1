@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api, login, clearTokens, getToken } from './api.js';
+import ThemeSelect from './ThemeSelect.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import MasterData from './pages/MasterData.jsx';
 import AddRefill from './pages/AddRefill.jsx';
@@ -61,6 +62,7 @@ function Login({ onLogin }) {
         {error && <div className="alert error">{error}</div>}
         <button className="primary" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
         <div className="login-hint">Forgot your password? Contact your system administrator.</div>
+        <ThemeSelect />
       </form>
     </div>
   );
@@ -128,6 +130,7 @@ export default function App() {
         </div>
         <div className="top-right">
           <span className="role-badge">{me.full_name || me.username} &nbsp;|&nbsp; <b>{me.role_display}</b></span>
+          <ThemeSelect />
           <button onClick={() => { clearTokens(); setMe(null); }}>Sign out</button>
         </div>
       </header>

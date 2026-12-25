@@ -109,13 +109,13 @@ export default function AddRefill({ notify, onSaved }) {
             />
             {showList && (
               <div style={{
-                position: 'absolute', zIndex: 20, background: '#fff', border: '1px solid #cbd6df',
+                position: 'absolute', zIndex: 20, background: 'var(--surface)', border: '1px solid var(--input-line)',
                 borderRadius: 8, maxHeight: 260, overflow: 'auto', width: 'min(760px, 100%)',
                 boxShadow: '0 8px 24px #17324a22'
               }}>
                 {(options || []).length ? options.map((x) => (
                   <div key={x.id} onMouseDown={() => choose(x)}
-                       style={{ padding: '8px 10px', cursor: 'pointer', borderBottom: '1px solid #edf1f4', fontSize: 12 }}>
+                       style={{ padding: '8px 10px', cursor: 'pointer', borderBottom: '1px solid var(--row-line)', fontSize: 12 }}>
                     <b>{x.item_code}</b> &nbsp; {x.description}
                     <span style={{ color: 'var(--muted)', marginLeft: 8 }}>[{x.product_type}]</span>
                   </div>

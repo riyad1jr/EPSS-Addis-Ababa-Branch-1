@@ -105,7 +105,7 @@ export default function MonthlyAnalysis({ version }) {
                           <td>{[...new Set(it.statuses)].map((s) => <span key={s} className={`pill ${s.toLowerCase()}`}>{s}</span>).join(' ')}</td>
                         </tr>
                         {expanded[idx] && (
-                          <tr><td colSpan="9" style={{ background: '#f7fafc' }}>
+                          <tr><td colSpan="9" style={{ background: 'var(--soft)' }}>
                             <b>Individual transactions for {it.pharmaceutical_description}</b>
                             <table style={{ minWidth: 700, marginTop: 8 }}>
                               <thead><tr>
